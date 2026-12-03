@@ -2086,6 +2086,46 @@ async def _process_message(message, user, chat_id: int, context):
 
 
 # =============================
+# PRIVATE /START
+# =============================
+
+async def start_command(update: Update, _context: ContextTypes.DEFAULT_TYPE) -> None:
+    message = update.message
+    chat = update.effective_chat
+    if message is None or chat is None or chat.type != "private":
+        return
+
+    caption = (
+        "🔥 FIFAFIVEBET คาสิโน สล็อตออนไลน์🔥\n"
+        "🎯 บริการครบ จบในที่เดียว\n"
+        "💰 ฝากขั้นต่ำเพียง 50 บาท\n"
+        "⚡️ ฝากถอนด้วยระบบออโต้\n"
+        "💎 พร้อมทีมงานดูแลตลอด 24 ชั่วโมง"
+    )
+    keyboard = InlineKeyboardMarkup([
+        [InlineKeyboardButton(
+            "🔥 สมาชิกใหม่ รับโบนัส 15% 🔥",
+            url="https://fifafive.registers.click/ot27qbqi",
+        )],
+        [InlineKeyboardButton(
+            "🎮 ทดลองเล่นฟรี!! PG GAME 🎮",
+            url="https://www.godpggame.com/",
+        )],
+    ])
+
+    try:
+        await message.reply_photo(
+            photo="https://res.cloudinary.com/u6yzvdyg/image/upload/v1796289522/promotion-fifafivebet_1.png",
+            caption=caption,
+            reply_markup=keyboard,
+        )
+    except BadRequest:
+        # If Telegram rejects the image URL, still deliver the text and buttons.
+        logger.warning("Telegram rejected the /start photo; sending a text reply instead")
+        await message.reply_text(text=caption, reply_markup=keyboard)
+
+
+# =============================
 # ADMIN COMMANDS
 # =============================
 
@@ -2330,6 +2370,9 @@ if __name__ == "__main__":
     application.add_handler(MessageHandler(filters.UpdateType.EDITED_MESSAGE, check_message))
     application.add_handler(CommandHandler("chatid", chatid_command))
     application.add_handler(CommandHandler("purge", purge_command))
+    application.add_handler(CommandHandler(
+        "start", start_command, filters=filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE
+    ))
     application.add_handler(MessageHandler(filters.ALL, check_message))
 
     # [STABILITY #4] Global error handler
